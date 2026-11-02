@@ -63,8 +63,8 @@ function trackContent(content) {
     if (phraseCounts.size > MAX_PHRASES) sweep(now);
   }
 
-  // 2. append to trend log — store the digest so we can group later
-  trendLog.push({ digest: d, ts: now });
+  // 2. append to trend log — store the id so we can group later
+  trendLog.push({ id: d.id, ts: now });
 
   // 3. update daily counter
   const day = isoDate(now);
