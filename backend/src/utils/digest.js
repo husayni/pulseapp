@@ -19,7 +19,8 @@ function digest(content) {
     .digest('hex')
     .slice(0, ID_HEX_CHARS);
 
-  const head = buf.slice(0, HEAD_BYTES);
+  // Copy, not slice: a slice is a view that keeps the whole encoded body alive.
+  const head = Buffer.from(buf.subarray(0, HEAD_BYTES));
 
   return { id, head };
 }
