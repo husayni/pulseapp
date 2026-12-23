@@ -1,5 +1,6 @@
 const express = require('express');
-const { add, recent, totalCount } = require('../store/feedback-store');
+const { add, recent, setCategory, totalCount } = require('../store/feedback-store');
+const categories = require('../store/category-store');
 const { trackContent } = require('../store/analytics');
 const { score } = require('../utils/sentiment');
 
@@ -19,6 +20,8 @@ router.post('/', (req, res) => {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     content,
     sentiment,
+    // null means uncategorized
+    categoryId: null,
     createdAt: new Date().toISOString(),
   };
 
@@ -30,6 +33,20 @@ router.post('/', (req, res) => {
 
 router.get('/', (_req, res) => {
   res.json({ entries: recent(), total: totalCount() });
+});
+
+// Set an entry's category, or clear it with { categoryId: null }.
+router.patch('/:id', (req, res) => {
+  const { categoryId } = req.body || {};
+  if (categoryId !== null && typeof categoryId !== 'string') {
+    return res.status(400).json({ error: 'category_id_required' });
+  }
+  if (categoryId !== null && !categories.has(categoryId)) {
+    return res.status(400).json({ error: 'unknown_category' });
+  }
+  const entry = setCategory(req.params.id, categoryId);
+  if (!entry) return res.status(404).json({ error: 'feedback_not_found' });
+  res.json({ id: entry.id, categoryId: entry.categoryId });
 });
 
 module.exports = router;

@@ -1,4 +1,5 @@
 import React from 'react';
+import CategoryPicker from './CategoryPicker.jsx';
 
 function sentimentClass(s) {
   if (s > 0) return 'sentiment-pos';
@@ -12,9 +13,9 @@ function sentimentLabel(s) {
   return '0';
 }
 
-export default function FeedbackList({ entries }) {
+export default function FeedbackList({ entries, picker, emptyText = 'No feedback yet.' }) {
   if (!entries || entries.length === 0) {
-    return <p style={{ color: 'var(--muted)', fontSize: 13 }}>No feedback yet.</p>;
+    return <p style={{ color: 'var(--muted)', fontSize: 13 }}>{emptyText}</p>;
   }
   return (
     <div>
@@ -25,6 +26,7 @@ export default function FeedbackList({ entries }) {
             <span className={sentimentClass(e.sentiment)}>
               sentiment {sentimentLabel(e.sentiment)}
             </span>
+            <CategoryPicker entry={e} {...picker} />
           </div>
           <div>{e.content.length > 240 ? e.content.slice(0, 240) + '…' : e.content}</div>
         </div>
