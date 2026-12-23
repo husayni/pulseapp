@@ -2,7 +2,8 @@
 
 A small feedback collection app. Users submit short text entries; the
 dashboard shows recent entries, the most-frequent opening phrases, an
-hourly trend chart, and 7-day daily totals.
+hourly trend chart, and 7-day daily totals. Each entry can be put in a
+category; the Categories tab charts the latest 50 entries by category.
 
 ## Stack
 
@@ -62,6 +63,9 @@ All endpoints are JSON.
 |--------|---------------------|----------------------------------|--------------------------------------|
 | POST   | `/api/feedback`     | `{ "content": "string" }`        | `{ id, sentiment, total }`           |
 | GET    | `/api/feedback`     | —                                | `{ entries: [...], total }`          |
+| PATCH  | `/api/feedback/:id` | `{ "categoryId": "id" or null }` | `{ id, categoryId }`                 |
+| GET    | `/api/categories`   | —                                | `{ categories, uncategorized, total }` |
+| POST   | `/api/categories`   | `{ "name": "string" }`           | `{ id, name, count }`                |
 | GET    | `/api/stats`        | —                                | `{ topPhrases, trend, daily }`       |
 | GET    | `/api/health`       | —                                | `{ uptime, memory, feedbackTotal }`  |
 | POST   | `/api/health/gc`    | —                                | `{ ok, ranGc }` (requires --expose-gc) |
@@ -85,15 +89,15 @@ curl -X POST http://localhost:3001/api/feedback \
 backend/
   server.js               # Express entrypoint
   src/
-    routes/               # feedback, stats, health
+    routes/               # feedback, categories, stats, health
     middleware/           # request logger, rate limiter
-    store/                # ring buffer + analytics
+    store/                # ring buffer, categories, analytics
     utils/                # sentiment scorer, content digest
 
 frontend/
   src/
     App.jsx
-    components/           # FeedbackForm, FeedbackList, StatsPanel, HealthPanel
+    components/           # forms, lists, charts and panels
     main.jsx
     styles.css
 
@@ -101,6 +105,12 @@ scripts/
   loadtest.js             # send synthetic feedback to the backend
 
 package.json              # workspace-level `npm run dev`
+```
+
+## Tests
+
+```bash
+npm --prefix backend test
 ```
 
 ## Load testing

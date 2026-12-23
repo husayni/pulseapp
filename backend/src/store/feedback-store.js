@@ -23,8 +23,16 @@ function recent(limit = RING_SIZE) {
   return out;
 }
 
+// Returns the updated entry, or null if it is no longer in the buffer.
+function setCategory(id, categoryId) {
+  const entry = ring.find((e) => e && e.id === id);
+  if (!entry) return null;
+  entry.categoryId = categoryId;
+  return entry;
+}
+
 function totalCount() {
   return total;
 }
 
-module.exports = { add, recent, totalCount };
+module.exports = { add, recent, setCategory, totalCount };
